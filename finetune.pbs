@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N mpse_v0
+#PBS -l select=1:ngpus=2:ncpus=8
+#PBS -l walltime=240:00:00
+#PBS -q gpu_v100
+#PBS -P scse_aseschng 
+
+# 设置环境
+cd /home/ccds-jmzhang/MP-SENet
+source ~/.bashrc    
+conda activate seagcnet
+export PYTHONNOUSERSITE=1
+unset PYTHONPATH
+export LD_LIBRARY_PATH="${CONDA_PREFIX}/lib/python3.10/site-packages/torch/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cublas/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cufft/lib:${CONDA_PREFIX}/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cudnn/lib:${LD_LIBRARY_PATH:-}"
+
+
+python train.py \
+    --input_train_clean_dir '/projects_vol/gp_aseschng/jinming/data/VBD_NST/clean_matched_to_noisy_volume/noise-Emilia_part2_NST_general_v0-full-wavlm-last-film_perblock-480k/sr48k' \
+    --input_train_noisy_dir '/projects_vol/gp_aseschng/jinming/data/VBD_NST/noisy_of_testset_100/noise-Emilia_part2_NST_general_v0-full-wavlm-last-film_perblock-480k' \
+    --input_test_clean_dir '/scratch/ccds-jmzhang/data/voicebank-demand/test/clean/sr48k/724' \
+    --input_test_noisy_dir '/scratch/ccds-jmzhang/data/voicebank-demand/test/noisy/sr48k/724' \
+    --checkpoint_path '/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/VBD_NST_finetune-volume' \
+    --config '/home/ccds-jmzhang/MP-SENet/config_noextra.json' \
+    --init_generator_ckpt /projects_vol/gp_aseschng/jinming/ckpts/mpsenet/VBD_baseline/g_00290000 \
+    --init_discriminator_ckpt /projects_vol/gp_aseschng/jinming/ckpts/mpsenet/VBD_baseline/do_00290000 \
+    --training_epochs 200 \
+    --stdout_interval 100 \
+    --checkpoint_interval 10000 \
+    --summary_interval 100 \
+    --validation_interval 10000 \
+    --validation_export_count 5 \
+    --best_checkpoint_start_epoch 5 \
+    --batch_size 4 \
+    --num_tsconformers 4 \
+    --precision fp32 \
+    --learning_rate 0.0001 \
+    --warmup_epochs 0 \
+    --wandb \
+    --wandb_project "MP-SENet-NST" \
+    --wandb_run_name "VBD_NST_finetune-volume" \
+

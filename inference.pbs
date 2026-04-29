@@ -1,0 +1,79 @@
+#!/bin/bash
+#PBS -N mpse_infer
+#PBS -l select=1:ngpus=1
+#PBS -l walltime=48:00:00
+#PBS -q gpu_v100
+#PBS -P scse_aseschng 
+
+
+# 设置环境
+source ~/.bashrc
+conda activate seagcnet
+cd /home/ccds-jmzhang/MP-SENet
+
+# 配置参数
+
+INPUT_DIR='/home/ccds-jmzhang/MP-SENet/sample'
+OUTPUT_DIR='/home/ccds-jmzhang/MP-SENet/sample/processed'
+CHECKPOINT_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_NST_SIG_basebend_new-with-real_simu_data/g_00910000'
+CONFIG_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_NST_SIG_basebend_new-with-real_simu_data/config.json'
+
+# INPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_data/Raw/20230425/S1_single'
+# OUTPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_data/Raw/20230425/S1_single/processed/mpse_Emilia_part0_basebend_real_460k'
+# CHECKPOINT_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_basebend_real/noise-Emilia_part1_NST_SIG_v0-full-wavlm-last-film_perblock-300k-new/g_00460000'
+# CONFIG_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_basebend_real/noise-Emilia_part1_NST_SIG_v0-full-wavlm-last-film_perblock-300k-new/config.json'
+
+
+# INPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_data/Raw/20231030/S1_single'
+# OUTPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_data/Raw/20231030/S1_single/processed/mpse_Emilia_part0_simu_for_basebend-larger_lr_380k'
+# CHECKPOINT_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_simu_for_basebend-larger_lr/g_00380000'
+# CONFIG_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_simu_for_basebend-larger_lr/config.json'
+
+# INPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_real_audio/20231030_5s/s1'
+# OUTPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_real_audio/20231030_5s/s1/processed/mpse_Emilia_part0_NST_SIG_basebend-new_420k'
+# CHECKPOINT_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_NST_SIG_basebend-new/g_00420000'
+# CONFIG_FILE='/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part0_NST_SIG_basebend-new/config.json'
+
+
+# INPUT_DIR='/scratch/ccds-jmzhang/data/VBD_basebend_real/test/noisy'
+# OUTPUT_DIR='/scratch/ccds-jmzhang/data/VBD_basebend_real/test/processed/mpse_VBD_basebend_real_v0'
+# CHECKPOINT_FILE='/home/ccds-jmzhang/MP-SENet/exp/VBD_basebend_real_v0/g_00260000'
+# CONFIG_FILE='/home/ccds-jmzhang/MP-SENet/exp/VBD_basebend_real_v0/config.json'
+
+# INPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_real_audio/20230425_5s'
+# OUTPUT_DIR='/projects_vol/gp_aseschng/jinming/data/basebend_data/Raw/20230425/S1_single/processed/mpse_dns'
+# CHECKPOINT_FILE='/home/ccds-jmzhang/MP-SENet/best_ckpt/g_best_dns'
+# CONFIG_FILE='/home/ccds-jmzhang/MP-SENet/best_ckpt/config.json'
+
+
+
+
+# INPUT_DIR='/scratch/ccds-jmzhang/data/VB-Radio/test/noisy/sig2'
+# OUTPUT_DIR='/scratch/ccds-jmzhang/data/VB-Radio/test/processed/sig2/v0_vctk_all_3khz_conformer8_950k_best'
+# CHECKPOINT_FILE='/home/ccds-jmzhang/MP-SENet/exp/v0_vctk_all_3khz_conformer8/g_00950000'
+# CONFIG_FILE='/home/ccds-jmzhang/MP-SENet/exp/v0_vctk_all_3khz_conformer8/config.json'
+
+
+
+
+# 处理模式配置
+USE_CHUNKING='True' 
+OVERLAP_RATIO=0.5    
+
+
+MAX_SEGMENT_LENGTH=160000
+BATCH_SIZE=1
+
+# 运行推理脚本
+python /home/ccds-jmzhang/MP-SENet/inference.py \
+    --input_dir "$INPUT_DIR" \
+    --output_dir "$OUTPUT_DIR" \
+    --checkpoint_file "$CHECKPOINT_FILE" \
+    --config_file "$CONFIG_FILE" \
+    --use_chunking "$USE_CHUNKING" \
+    --overlap_ratio $OVERLAP_RATIO \
+    --max_segment_length $MAX_SEGMENT_LENGTH \
+    --batch_size $BATCH_SIZE
+
+
+

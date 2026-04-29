@@ -1,0 +1,240 @@
+#!/bin/bash
+#PBS -N mpse_v0
+#PBS -l select=1:ngpus=2:ncpus=16
+#PBS -l walltime=240:00:00
+#PBS -q gpu_a40
+#PBS -P scse_aseschng 
+
+# 设置环境
+cd /home/ccds-jmzhang/MP-SENet
+source ~/.bashrc    
+conda activate seagcnet
+export PYTHONNOUSERSITE=1
+unset PYTHONPATH
+export LD_LIBRARY_PATH="${CONDA_PREFIX}/lib/python3.10/site-packages/torch/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cublas/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cufft/lib:${CONDA_PREFIX}/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cudnn/lib:${LD_LIBRARY_PATH:-}"
+
+# python train.py \
+#     --input_train_clean_dir '/projects_vol/gp_aseschng/jinming/data/VCTK-basebend-simulation_tool-v2-only_basebend_noise/train/sig1' \
+#     --input_train_noisy_dir '/projects_vol/gp_aseschng/jinming/data/VCTK-basebend-simulation_tool-v2-only_basebend_noise/train/mix' \
+#     --checkpoint_path '/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part3_basebend_real/noise-Emilia_part1_NST_SIG_v1-full-wavlm-last-film_perblock-200k' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 100 \
+#     --stdout_interval 1000 \
+#     --checkpoint_interval 20000 \
+#     --summary_interval 100 \
+#     --validation_interval 20000 \
+#     --validation_export_count 5 \
+#     --validation_source train \
+#     --validation_from_train_count 200 \
+#     --validation_sample_seed 1234 \
+#     --best_checkpoint_start_epoch 1 \
+#     --num_gpus 4 \
+#     --batch_size 8 \
+#     --num_tsconformers 4 \
+#     --precision "${PRECISION}" \
+#     --learning_rate "${LEARNING_RATE}" \
+#     --wandb \
+#     --wandb_project "MP-SENet" \
+#     --wandb_run_name "Emilia_part3_basebend_real_noise-Emilia_part1_NST_SIG_v1-full-wavlm-last-film_perblock-200k" 
+
+python train.py \
+    --input_train_clean_dir '/scratch/ccds-jmzhang/data/voicebank-demand/train/clean/sr16k' \
+    --input_train_noisy_dir '/scratch/ccds-jmzhang/data/voicebank-demand/train/noisy/sr16k' \
+    --input_test_clean_dir '/scratch/ccds-jmzhang/data/voicebank-demand/test/clean/sr16k' \
+    --input_test_noisy_dir '/scratch/ccds-jmzhang/data/voicebank-demand/test/noisy/sr16k' \
+    --checkpoint_path '/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/VBD_baseline' \
+    --config '/home/ccds-jmzhang/MP-SENet/config_noextra.json' \
+    --training_epochs 200 \
+    --stdout_interval 100 \
+    --checkpoint_interval 10000 \
+    --summary_interval 100 \
+    --validation_interval 10000 \
+    --validation_export_count 5 \
+    --best_checkpoint_start_epoch 5 \
+    --num_gpus 2 \
+    --batch_size 4 \
+    --num_tsconformers 4 \
+    --precision fp32 \
+    --learning_rate 0.0005 \
+    --warmup_epochs 0 \
+    --wandb \
+    --wandb_project "MP-SENet-NST" \
+    --wandb_run_name "VBD_baseline" 
+
+# python train.py \
+#     --input_train_clean_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part1_NST_SIG_v0/train/content' \
+#     --input_train_noisy_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part1_NST_SIG_v0/train/target' \
+#     --input_test_clean_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part1_NST_SIG_v0/val/content' \
+#     --input_test_noisy_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part1_NST_SIG_v0/val/target' \
+#     --checkpoint_path '/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part1_NST_SIG_v0' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 100 \
+#     --stdout_interval 1000 \
+#     --checkpoint_interval 20000 \
+#     --summary_interval 100 \
+#     --validation_interval 20000 \
+#     --validation_export_count 5 \
+#     --best_checkpoint_start_epoch 5 \
+#     --num_gpus 2 \
+#     --batch_size 8 \
+#     --num_tsconformers 8 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.001 \
+#     --wandb \
+#     --wandb_project "MP-SENet" \
+#     --wandb_run_name "Emilia_part1_NST_SIG_v0" 
+
+# python train.py \
+#     --input_train_clean_dir '/scratch/ccds-jmzhang/data/voicebank-demand/train/clean/sr16k_300_3k' \
+#     --input_train_noisy_dir '/scratch/ccds-jmzhang/data/VBD_basebend_real/train/noisy' \
+#     --input_test_clean_dir '/scratch/ccds-jmzhang/data/voicebank-demand/test/clean/sr16k_300_3k' \
+#     --input_test_noisy_dir '/scratch/ccds-jmzhang/data/VBD_basebend_real/test/noisy' \
+#     --checkpoint_path '/home/ccds-jmzhang/MP-SENet/exp/VBD_basebend_real_v0' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 200 \
+#     --stdout_interval 100 \
+#     --checkpoint_interval 10000 \
+#     --summary_interval 100 \
+#     --validation_interval 10000 \
+#     --best_checkpoint_start_epoch 20 \
+#     --num_gpus 4 \
+#     --batch_size 8 \
+#     --num_tsconformers 8 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.001 \
+#     --wandb \
+#     --wandb_project "MP-SENet" \
+#     --wandb_run_name "VBD_basebend_real_v0" 
+
+
+
+
+# python train.py \
+#     --input_train_clean_dir '/scratch/ccds-jmzhang/data/VCTK-Corpus/train_radio/clean/all_3khz' \
+#     --input_train_noisy_dir '/scratch/ccds-jmzhang/data/VCTK-Corpus/train_radio/noisy/sig2' \
+#     --input_test_clean_dir '/scratch/ccds-jmzhang/data/VB_radio/test/clean_pair/sig2' \
+#     --input_test_noisy_dir '/scratch/ccds-jmzhang/data/VB_radio/test/noisy_pair/sig2' \
+#     --checkpoint_path '/home/ccds-jmzhang/MP-SENet/exp/v0_sig2_vctk_3khz_conformer8' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 200 \
+#     --stdout_interval 100 \
+#     --checkpoint_interval 10000 \
+#     --summary_interval 100 \
+#     --validation_interval 10000 \
+#     --best_checkpoint_start_epoch 20 \
+#     --num_gpus 4 \
+#     --batch_size 8 \
+#     --num_tsconformers 8 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.001 \
+#     --wandb \
+#     --wandb_project "MP-SENet_VB_Radio" \
+#     --wandb_run_name "v0_sig2_vctk_3khz_conformer8" 
+
+# python -u train.py \
+#     --input_train_clean_dir '/scratch/ccds-jmzhang/data/VB_radio/train/clean_pair/all_3khz' \
+#     --input_train_noisy_dir '/scratch/ccds-jmzhang/data/VB_radio/train/noisy_pair/all' \
+#     --input_test_clean_dir '/scratch/ccds-jmzhang/data/VB_radio/test/clean_pair/all' \
+#     --input_test_noisy_dir '/scratch/ccds-jmzhang/data/VB_radio/test/noisy_pair/all' \
+#     --checkpoint_path '/home/ccds-jmzhang/MP-SENet/exp/v0_all_3khz_conformer8_channel128' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 200 \
+#     --stdout_interval 100 \
+#     --checkpoint_interval 5000 \
+#     --summary_interval 100 \
+#     --validation_interval 5000 \
+#     --best_checkpoint_start_epoch 20 \
+#     --num_gpus 2 \
+#     --batch_size 4 \
+#     --num_tsconformers 8 \
+#     --dense_channel 128 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.0005 \
+#     --wandb \
+#     --wandb_project "MP-SENet_VB_Radio" \
+#     --wandb_run_name "v0_all_3khz_conformer8_channel128" 
+
+# python train.py \
+#     --input_train_clean_dir '/scratch/ccds-jmzhang/data/VCTK-Corpus/train_radio/clean/all_3khz' \
+#     --input_train_noisy_dir '/scratch/ccds-jmzhang/data/VCTK-Corpus/train_radio/noisy/all' \
+#     --input_test_clean_dir '/scratch/ccds-jmzhang/data/VB_radio/test/clean_pair/all' \
+#     --input_test_noisy_dir '/scratch/ccds-jmzhang/data/VB_radio/test/noisy_pair/all' \
+#     --checkpoint_path '/home/ccds-jmzhang/MP-SENet/exp/v0_vctk_all_3khz_conformer8' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 200 \
+#     --stdout_interval 100 \
+#     --checkpoint_interval 10000 \
+#     --summary_interval 100 \
+#     --validation_interval 10000 \
+#     --best_checkpoint_start_epoch 10 \
+#     --num_gpus 4 \
+#     --batch_size 8 \
+#     --num_tsconformers 8 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.001 \
+#     --wandb \
+#     --wandb_project "MP-SENet_VB_Radio" \
+#     --wandb_run_name "v0_vctk_all_3khz_conformer8" 
+
+
+# python train.py \
+#     --input_train_clean_dir '/scratch/ccds-jmzhang/data/LibriTTS_radio/train-clean-100/clean_pair/sig2' \
+#     --input_train_noisy_dir '/scratch/ccds-jmzhang/data/LibriTTS_radio/train-clean-100/noisy_pair/sig2' \
+#     --input_test_clean_dir '/scratch/ccds-jmzhang/data/VB_radio/test/clean_pair/sig2' \
+#     --input_test_noisy_dir '/scratch/ccds-jmzhang/data/VB_radio/test/noisy_pair/sig2' \
+#     --checkpoint_path '/home/ccds-jmzhang/MP-SENet/exp/LibriTTS_radio_pair_sig2' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 200 \
+#     --stdout_interval 100 \
+#     --checkpoint_interval 5000 \
+#     --summary_interval 100 \
+#     --validation_interval 5000 \
+#     --best_checkpoint_start_epoch 20 \
+#     --num_gpus 2 \
+#     --batch_size 8 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.001 \
+#     --wandb \
+#     --wandb_project "MP-SENet_Libri_radio" \
+#     --wandb_run_name "v0_pair_sig2" 
+
+# python train.py \
+#     --input_train_clean_dir '/scratch/ccds-jmzhang/data/LibriTTS_SR_3_4/train/clean' \
+#     --input_train_noisy_dir '/scratch/ccds-jmzhang/data/LibriTTS_SR_3_4/train/noisy' \
+#     --input_test_clean_dir '/scratch/ccds-jmzhang/data/LibriTTS_SR_3_4/val/clean' \
+#     --input_test_noisy_dir '/scratch/ccds-jmzhang/data/LibriTTS_SR_3_4/val/noisy' \
+#     --checkpoint_path '/home/ccds-jmzhang/MP-SENet/exp/LibriTTS_SR_v1' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 200 \
+#     --stdout_interval 100 \
+#     --checkpoint_interval 10000 \
+#     --summary_interval 100 \
+#     --validation_interval 10000 \
+#     --best_checkpoint_start_epoch 20 \
+#     --batch_size 8 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.001 \
+#     --sampling_rate 24000 \
+#     --segment_size 48000
+
+
+# python train.py \
+#     --input_train_clean_dir '/scratch/ccds-jmzhang/data/VB_radio/train/clean_pair/sig2' \
+#     --input_train_noisy_dir '/scratch/ccds-jmzhang/data/VB_radio/train/noisy_pair/sig2' \
+#     --input_test_clean_dir '/scratch/ccds-jmzhang/data/VB_radio/test/clean_pair/sig2' \
+#     --input_test_noisy_dir '/scratch/ccds-jmzhang/data/VB_radio/test/noisy_pair/sig2' \
+#     --checkpoint_path '/home/ccds-jmzhang/MP-SENet/exp/VB_radio_pair_sig2' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 200 \
+#     --stdout_interval 100 \
+#     --checkpoint_interval 5000 \
+#     --summary_interval 100 \
+#     --validation_interval 5000 \
+#     --best_checkpoint_start_epoch 20 \
+#     --num_gpus 2 \
+#     --batch_size 8 \
+#     --precision "${PRECISION}" \
+#     --learning_rate 0.001 \
+#     --wandb \
+#     --wandb_project "MP-SENet_VB_radio" \
+#     --wandb_run_name "v0_pair_sig2" 

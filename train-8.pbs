@@ -1,0 +1,61 @@
+#!/bin/bash
+#PBS -N mpse_v0
+#PBS -l select=1:ngpus=8:ncpus=8
+#PBS -l walltime=4800:00:00
+#PBS -q gpu_v100
+#PBS -P scse_aseschng 
+
+# 设置环境
+cd /home/ccds-jmzhang/MP-SENet
+source ~/.bashrc    
+conda activate seagcnet
+export PYTHONNOUSERSITE=1
+unset PYTHONPATH
+export LD_LIBRARY_PATH="${CONDA_PREFIX}/lib/python3.10/site-packages/torch/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cuda_runtime/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cublas/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cufft/lib:${CONDA_PREFIX}/lib:${CONDA_PREFIX}/lib/python3.10/site-packages/nvidia/cudnn/lib:${LD_LIBRARY_PATH:-}"
+
+# python train.py \
+#     --input_train_clean_dir '/projects_vol/gp_aseschng/jinming/data/VCTK-basebend-simulation_tool-v2-only_basebend_noise/train/sig1' \
+#     --input_train_noisy_dir '/projects_vol/gp_aseschng/jinming/data/VCTK-basebend-simulation_tool-v2-only_basebend_noise/train/mix' \
+#     --checkpoint_path '/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part3_basebend_real/noise-Emilia_part1_NST_SIG_v1-full-wavlm-last-film_perblock-200k' \
+#     --config '/home/ccds-jmzhang/MP-SENet/config.json' \
+#     --training_epochs 100 \
+#     --stdout_interval 1000 \
+#     --checkpoint_interval 20000 \
+#     --summary_interval 100 \
+#     --validation_interval 20000 \
+#     --validation_export_count 5 \
+#     --validation_source train \
+#     --validation_from_train_count 200 \
+#     --validation_sample_seed 1234 \
+#     --best_checkpoint_start_epoch 1 \
+#     --num_gpus 4 \
+#     --batch_size 8 \
+#     --num_tsconformers 4 \
+#     --precision "${PRECISION}" \
+#     --learning_rate "${LEARNING_RATE}" \
+#     --wandb \
+#     --wandb_project "MP-SENet" \
+#     --wandb_run_name "Emilia_part3_basebend_real_noise-Emilia_part1_NST_SIG_v1-full-wavlm-last-film_perblock-200k" 
+
+python train.py \
+    --input_train_clean_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part2_NST_SIG_basebend/train/clean_300_3k' \
+    --input_train_noisy_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part2_NST_SIG_basebend/train/noisy' \
+    --input_test_clean_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part2_NST_SIG_basebend/val/clean_300_3k' \
+    --input_test_noisy_dir '/projects_vol/gp_aseschng/jinming/data/Emilia_part2_NST_SIG_basebend/val/noisy' \
+    --checkpoint_path '/projects_vol/gp_aseschng/jinming/ckpts/mpsenet/Emilia_part2_NST_SIG_basebend-8' \
+    --config '/home/ccds-jmzhang/MP-SENet/config_baseband.json' \
+    --training_epochs 100 \
+    --stdout_interval 100 \
+    --checkpoint_interval 10000 \
+    --summary_interval 100 \
+    --validation_interval 20000 \
+    --validation_export_count 5 \
+    --best_checkpoint_start_epoch 5 \
+    --batch_size 16 \
+    --num_tsconformers 8 \
+    --precision fp32 \
+    --learning_rate 0.001 \
+    --warmup_epochs 0 \
+    --wandb \
+    --wandb_project "MP-SENet" \
+    --wandb_run_name "Emilia_part2_NST_SIG_basebend" 

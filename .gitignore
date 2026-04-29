@@ -1,0 +1,35 @@
+# Python/cache artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Training outputs and experiment trackers
+exp/
+wandb/
+runs/
+logs/
+checkpoints/
+
+# Runtime logs
+*.log
+slurm-*.out
+*.pbs.o*
+*.pbs.e*
+
+# Generated audio outputs at the repository root
+/*.wav
+/*.flac
+/*.mp3
+
+# Local/editor files
+.DS_Store
+.vscode/
+.idea/

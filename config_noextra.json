@@ -1,0 +1,38 @@
+{
+    "num_gpus": 0,
+    "batch_size": 4,
+    "learning_rate": 0.0005,
+    "adam_b1": 0.8,
+    "adam_b2": 0.99,
+    "lr_decay": 0.99,
+    "seed": 1234,
+    
+    "dense_channel": 64,
+    "compress_factor": 0.3, 
+    "num_tsconformers": 4,
+    "precision": "fp32",
+    "beta": 2.0,
+    "target_self_normalize": false,
+    "metric_loss_weight": 0.05,
+
+    "sampling_rate": 16000,
+    "segment_size": 32000,
+    "n_fft": 400,
+    "hop_size": 100,
+    "win_size": 400,
+
+    "num_workers": 8,
+    "extra_validation_noisy_dirs": [
+    ],
+    "extra_validation_max_count": 1000,
+    "extra_validation_sample_seed": 1234,
+    "extra_validation_export_count": 0,
+    "extra_validation_noisy_files": [
+    ],
+
+    "dist_config": {
+        "dist_backend": "nccl",
+        "dist_url": "tcp://localhost:53420",
+        "world_size": 1
+    }
+}
